@@ -139,117 +139,200 @@ function clearListAdInfos(items) {
   return cleared;
 }
 
-function removeVipPopup(html) {
-  const marker = '"moduleType":"module_popup_page"';
-  const markerIndex = html.indexOf(marker);
-
-  if (markerIndex === -1) {
-    console.log("TencentSportsAdBlock: VIP popup not found.");
-    return html;
-  }
-
-  function findMatchingBrace(text, start) {
-    let depth = 0;
-    let inString = false;
-    let escaped = false;
-
-    for (let i = start; i < text.length; i++) {
-      const ch = text[i];
-
-      if (inString) {
-        if (escaped) {
-          escaped = false;
-        } else if (ch === "\\") {
-          escaped = true;
-        } else if (ch === '"') {
-          inString = false;
-        }
-        continue;
-      }
-
-      if (ch === '"') {
-        inString = true;
-      } else if (ch === "{") {
-        depth += 1;
-      } else if (ch === "}") {
-        depth -= 1;
-        if (depth === 0) return i;
-      }
-    }
-
-    return -1;
-  }
-
-  const stack = [];
-  let inString = false;
+function findTopLevelPropObjectSpan(code, objOpen, objClose, propName) {
+  let depth = 0;
+  let quote = "";
   let escaped = false;
 
-  for (let i = 0; i <= markerIndex; i++) {
-    const ch = html[i];
+  for (let i = objOpen; i <= objClose; i++) {
+    const ch = code[i];
 
-    if (inString) {
+    if (quote) {
       if (escaped) {
         escaped = false;
       } else if (ch === "\\") {
         escaped = true;
-      } else if (ch === '"') {
-        inString = false;
+      } else if (ch === quote) {
+        quote = "";
       }
       continue;
     }
 
-    if (ch === '"') {
-      inString = true;
+    if (ch === '"' || ch === "'") {
+      if (depth === 1 && ch === '"') {
+        let j = i + 1;
+        let strEsc = false;
+        while (j <= objClose) {
+          const c2 = code[j];
+          if (strEsc) {
+            strEsc = false;
+          } else if (c2 === "\\") {
+            strEsc = true;
+          } else if (c2 === '"') {
+            break;
+          }
+          j += 1;
+        }
+        const keyLiteral = code.slice(i + 1, j);
+        i = j;
+        if (keyLiteral === propName) {
+          let k = j + 1;
+          while (k <= objClose && /\s/.test(code[k])) k += 1;
+          if (code[k] === ":") {
+            k += 1;
+            while (k <= objClose && /\s/.test(code[k])) k += 1;
+            if (code[k] === "{") {
+              let subDepth = 0;
+              let subQuote = "";
+              let subEsc = false;
+              for (let m = k; m <= objClose; m++) {
+                const cm = code[m];
+                if (subQuote) {
+                  if (subEsc) subEsc = false;
+                  else if (cm === "\\") subEsc = true;
+                  else if (cm === subQuote) subQuote = "";
+                  continue;
+                }
+                if (cm === '"' || cm === "'") subQuote = cm;
+                else if (cm === "{") subDepth += 1;
+                else if (cm === "}") {
+                  subDepth -= 1;
+                  if (subDepth === 0) return [k, m];
+                }
+              }
+            }
+          }
+        }
+        continue;
+      }
+      quote = ch;
     } else if (ch === "{") {
-      stack.push(i);
+      depth += 1;
     } else if (ch === "}") {
-      stack.pop();
+      depth -= 1;
     }
   }
 
-  for (let i = stack.length - 1; i >= 0; i--) {
-    const start = stack[i];
-    const end = findMatchingBrace(html, start);
+  return null;
+}
 
-    if (end === -1) continue;
+/*
+ * 体育会员页 H5 (film.video.qq.com/x/sports-vip-channel/) 无损净化：
+ * 1. 仅将 window.__INITIAL_PINIA_DATA__ 内 module_popup_page 的 itemDataLists 原地置空为 {"itemDatas":[]}，
+ *    绝不删减 moduleList 数组长度或改变模块下标，彻底避免 Vue 3 SSR 水合错位导致顶部焦点图重复渲染两遍；
+ * 2. 在 </head> 前注入轻量样式，兜底屏蔽拍脸弹窗及底部「开通会员得球票」常驻上滑条（同时保留点进「查看全部礼品 >」时的抽屉正常交互）。
+ */
+function cleanVipChannelHtml(html) {
+  if (typeof html !== "string" || !html) return html;
+  let out = html;
 
-    const moduleText = html.slice(start, end + 1);
+  const piniaMarker = "window.__INITIAL_PINIA_DATA__";
+  const piniaStart = out.indexOf(piniaMarker);
 
-    if (
-      moduleText.includes(marker) &&
-      moduleText.includes('"moduleId"') &&
-      moduleText.includes('"itemDataLists"')
-    ) {
-      let removeStart = start;
-      let removeEnd = end;
+  if (piniaStart !== -1) {
+    const scriptEnd = out.indexOf("</script>", piniaStart);
+    const sliceEnd = scriptEnd !== -1 ? scriptEnd : out.length;
+    const piniaCode = out.slice(piniaStart, sliceEnd);
 
-      let left = start - 1;
-      while (left >= 0 && /\s/.test(html[left])) left -= 1;
+    const spans = [];
+    const stack = [];
+    let quote = "";
+    let escaped = false;
 
-      if (html[left] === ",") {
-        removeStart = left;
-      } else {
-        let right = end + 1;
-        while (right < html.length && /\s/.test(html[right])) right += 1;
+    for (let i = 0; i < piniaCode.length; i++) {
+      const ch = piniaCode[i];
 
-        if (html[right] === ",") {
-          removeEnd = right;
+      if (quote) {
+        if (escaped) {
+          escaped = false;
+        } else if (ch === "\\") {
+          escaped = true;
+        } else if (ch === quote) {
+          quote = "";
         }
+        continue;
       }
 
-      console.log("TencentSportsAdBlock: VIP popup removed.");
-      return html.slice(0, removeStart) + html.slice(removeEnd + 1);
+      if (ch === '"' || ch === "'") {
+        quote = ch;
+      } else if (ch === "{") {
+        stack.push(i);
+      } else if (ch === "}") {
+        if (stack.length > 0) {
+          spans.push([stack.pop(), i]);
+        }
+      }
+    }
+
+    const replacements = [];
+
+    for (const [openIdx, closeIdx] of spans) {
+      const objText = piniaCode.slice(openIdx, closeIdx + 1);
+      if (
+        !objText.includes('"moduleType":"module_popup_page"') ||
+        !objText.includes('"moduleId"') ||
+        !objText.includes('"itemDataLists"')
+      ) {
+        continue;
+      }
+
+      const wrapsRecorded = replacements.some(
+        (r) => r.start >= openIdx && r.end <= closeIdx
+      );
+      if (wrapsRecorded) continue;
+
+      const valSpan = findTopLevelPropObjectSpan(
+        piniaCode,
+        openIdx,
+        closeIdx,
+        "itemDataLists"
+      );
+      if (!valSpan) continue;
+
+      replacements.push({
+        start: valSpan[0],
+        end: valSpan[1],
+        text: '{"itemDatas":[]}'
+      });
+    }
+
+    if (replacements.length > 0) {
+      replacements.sort((a, b) => b.start - a.start);
+      let updatedPinia = piniaCode;
+      for (const r of replacements) {
+        updatedPinia =
+          updatedPinia.slice(0, r.start) +
+          r.text +
+          updatedPinia.slice(r.end + 1);
+      }
+      out = out.slice(0, piniaStart) + updatedPinia + out.slice(sliceEnd);
     }
   }
 
-  console.log("TencentSportsAdBlock: VIP popup range not found.");
-  return html;
+  if (!out.includes('id="txsports-vip-clean"')) {
+    const styleTag =
+      '<style id="txsports-vip-clean">' +
+      ".ad-mask,.pop-ad{display:none!important;pointer-events:none!important;}" +
+      ".pop-mall>.handle{visibility:hidden!important;opacity:0!important;pointer-events:none!important;}" +
+      ".pop-mall__mask+.pop-mall>.handle{visibility:visible!important;opacity:1!important;pointer-events:auto!important;}" +
+      "#app .page-main{padding-bottom:.4rem!important;}" +
+      "</style>";
+
+    if (/<\/head>/i.test(out)) {
+      out = out.replace(/<\/head>/i, `${styleTag}</head>`);
+    } else {
+      out = styleTag + out;
+    }
+  }
+
+  console.log("TencentSportsAdBlock: VIP channel HTML cleaned safely.");
+  return out;
 }
 
 try {
   if (/^https?:\/\/film\.video\.qq\.com\/x\/sports-vip-channel\//.test(url)) {
     $done({
-      body: removeVipPopup(body)
+      body: cleanVipChannelHtml(body)
     });
   } else {
     const obj = JSON.parse(body);
