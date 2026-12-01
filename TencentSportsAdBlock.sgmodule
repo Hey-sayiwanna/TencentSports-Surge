@@ -3,19 +3,6 @@
 #!arguments=底部会员:0,推荐服务:0
 #!arguments-desc=1. 底部会员：0=彻底去掉底部会员栏，底栏精简为4栏（默认）；1=保留会员栏并锁死默认简洁图标（同时清理会员页拍脸弹窗与底部常驻上滑条）。切换此项后请连续划掉后台重启两次腾讯体育生效。\n2. 推荐服务（个人中心底部）：0=全部保留（默认）；1=仅去除「体育商城」；2=整块全部去除。
 
-[Host]
-# 腾讯国内直连域名交给系统 DNS（当前 Wi-Fi / 运营商分配的 DNS）解析，避免配置里的境外 / 加密 DNS 解析慢或被 Wi-Fi 拦截导致首页转圈；不影响节点域名与其他域名
-qq.com = server:system
-*.qq.com = server:system
-*.gtimg.com = server:system
-*.gtimg.cn = server:system
-*.qpic.cn = server:system
-*.qlogo.cn = server:system
-tencent.com = server:system
-*.tencent.com = server:system
-*.tencent-cloud.net = server:system
-*.cdn-go.cn = server:system
-
 [MITM]
 hostname = %APPEND%,app.sports.qq.com,config.ab.qq.com,shequ.sports.qq.com,film.video.qq.com,sports.qq.com,matchweb.sports.qq.com,*.l.qq.com
 
