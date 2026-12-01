@@ -1,5 +1,3 @@
-const url = $request.url;
-
 /*
  * 腾讯体育浮层 / 活动弹窗清理脚本。
  *
@@ -26,7 +24,30 @@ function isQuizWidget(item) {
   );
 }
 
-if (
+
+const url = ($request && $request.url) || "";
+
+if (typeof $response === "undefined") {
+  const headers = ($request && $request.headers) || {};
+  let ua = "";
+  for (const k of Object.keys(headers)) {
+    if (k.toLowerCase() === "user-agent") {
+      ua = String(headers[k] || "");
+      break;
+    }
+  }
+  if (/QQSports/i.test(ua)) {
+    $done({
+      response: {
+        status: 200,
+        headers: { "Content-Type": "application/proto" },
+        body: ""
+      }
+    });
+  } else {
+    $done({});
+  }
+} else if (
   /^https?:\/\/matchweb\.sports\.qq\.com\/trpc\.dorae\.coin\.Coin\/CoinLayer(?:\?.*)?$/.test(
     url
   )
