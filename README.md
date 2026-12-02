@@ -46,6 +46,11 @@ https://raw.githubusercontent.com/Hey-sayiwanna/TencentSports-Surge/main/Tencent
 
 ## 三、更新日志
 
+### v1.4.1 · 2026-12-02
+
+- 提速：config.ab 的 UA 判断脚本改用 JSC 引擎，腾讯视频冷启动不再被它卡 1.5 秒左右。
+- 修复：不再拦截 fairplay.l.qq.com（VIP 视频播放授权）。
+
 ### v1.4.0 · 2026-12-01
 
 - 新增首页顶栏与赛程卡片净化：移除首页右上角「金币 / 游戏」入口图标，清空顶部搜索框滚动热词，去除热门赛程卡片上的广告标签。
