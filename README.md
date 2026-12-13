@@ -103,7 +103,7 @@ https://raw.githubusercontent.com/Hey-sayiwanna/TencentSports-Surge/main/Tencent
 本项目脚本与模块文件会持续更新；发现广告重新出现、模块新增功能或规则修复后，按以下方式更新：
 
 1. 打开 Surge，进入 **模块** 页面。
-2. 找到“腾讯体育去广告”模块。
+2. 找到“Hey腾讯体育！”模块。
 3. 点击模块右侧的“立即更新”按钮，即可完成更新。
 
 > [!WARNING]
