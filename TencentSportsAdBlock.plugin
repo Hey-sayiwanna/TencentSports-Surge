@@ -1,10 +1,10 @@
 #!name = Hey腾讯体育！
-#!desc = v1.5.0：拦截开屏广告，移除首页信息流、会员推广、右上角金币、搜索框滚动热词、个人中心金币与游戏入口、直播间浮窗小广告、赛事页横幅及强制弹窗；支持在插件参数里自定义底部会员栏与推荐服务。config.ab.qq.com 只对腾讯体育生效，不影响腾讯视频。
+#!desc = v1.6.0：拦截新版 iacc 二进制开屏广告与预下载排期，移除首页信息流、会员推广、右上角金币、搜索框滚动热词、个人中心金币与游戏入口、直播间浮窗小广告、赛事页横幅及强制弹窗；支持在插件参数里自定义底部会员栏与推荐服务。config.ab.qq.com 只对腾讯体育生效，与腾讯视频同装零冲突。
 #!author = Hey-sayiwanna
 #!homepage = https://github.com/Hey-sayiwanna/TencentSports-Surge
 #!system = iOS,iPadOS
 #!loon_version = 3.2.1(734)
-#!date = 2026-12-17
+#!date = 2026-12-18
 #!tag = 去广告
 
 [Argument]
@@ -12,24 +12,39 @@ vip_tab = select,"去掉会员栏","保留会员栏（简洁图标）",tag=底�
 rec_service = select,"全部保留","仅去除体育商城","整块全部去除",tag=推荐服务（个人中心底部）,desc=默认全部保留
 
 [Rule]
-# 拒绝一律用 REJECT-NO-DROP：普通 REJECT 被频繁命中会被 Loon 自动升级成静默丢弃，App 只能干等超时
-# 下面这些域名逼它走 TCP（QUIC 解不了密，脚本碰不到）
+# 1. 拒绝一律用 REJECT-NO-DROP：普通 REJECT 高频命中会被自动升级为静默丢包干等；与前置广告拦截器同开时命中第一条即终止，不会重复拒绝
+IP-CIDR,119.29.29.98/32,REJECT-NO-DROP,no-resolve
+DOMAIN,iacc.stgw.qq.com,REJECT-NO-DROP
+DOMAIN,pgdt.gtimg.cn,REJECT-NO-DROP
+DOMAIN,pgdt.ugdtimg.com,REJECT-NO-DROP
+DOMAIN,adsmind.gdtimg.com,REJECT-NO-DROP
+DOMAIN,adsmind.ugdtimg.com,REJECT-NO-DROP
+DOMAIN,qzs.gdtimg.com,REJECT-NO-DROP
+
+# 2. 需解密接口阻断 QUIC，逼走 TCP 由下方脚本接管（显式豁免 fairplay.l.qq.com 会员视频 DRM 授权）
+AND,((DOMAIN,iacc.qq.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
 AND,((DOMAIN-SUFFIX,sports.qq.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
 AND,((DOMAIN-SUFFIX,l.qq.com),(NOT,((DOMAIN,fairplay.l.qq.com))),(PROTOCOL,QUIC)),REJECT-NO-DROP
 AND,((DOMAIN,config.ab.qq.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
 AND,((DOMAIN,film.video.qq.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
 
 [Rewrite]
-# 视频贴片广告请求（lives.l.qq.com 等）本地回空 JSON：广告 SDK 立即得到「无广告」，播放器不用等约 8 秒超时；fairplay.l.qq.com 是 VIP 视频的播放授权，不拦
+# 明文 HTTPDNS 直接断开；视频贴片广告请求（lives.l.qq.com 等）本地回空 JSON：播放器不用等约 8 秒超时；fairplay.l.qq.com 不拦
+^http:\/\/119\.29\.29\.98(?::[0-9]+)?\/ reject
 ^https?:\/\/(?!fairplay\.)[^\/]+\.l\.qq\.com\/ reject-dict
 
 [Script]
-# config.ab.qq.com 腾讯视频也在用：脚本按 User-Agent 判断，只有腾讯体育的请求本地回空
-http-request ^https?:\/\/config\.ab\.qq\.com\/tab\/GetTab(?:RemoteConfig|Toggle)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/Hey-sayiwanna/TencentSports-Surge/main/TencentSportsFloatBlock.js?v=20261217, requires-body=false, timeout=5, tag=腾讯体育ABGuard
+# 1. 新版 iacc.qq.com 二进制开屏总控关闭 + 实时/预下载开屏单置空（同步兼容腾讯视频 JCE 去广告，同装不冲突）
+http-response ^https?:\/\/iacc\.qq\.com\/(?:\?.*)?$ script-path=https://raw.githubusercontent.com/Hey-sayiwanna/TencentSports-Surge/main/TencentSportsIacc.js?v=20261218, requires-body=true, binary-body-mode=true, timeout=10, tag=腾讯体育开屏去广告
 
+# 2. config.ab.qq.com 腾讯视频也在用：脚本按 User-Agent 判断，只有腾讯体育的请求本地回空
+http-request ^https?:\/\/config\.ab\.qq\.com\/tab\/GetTab(?:RemoteConfig|Toggle)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/Hey-sayiwanna/TencentSports-Surge/main/TencentSportsFloatBlock.js?v=20261218, requires-body=false, timeout=5, tag=腾讯体育ABGuard
+
+# 3. 首页、信息流、个人中心、赛后统计与会员页净化
 http-response ^https?:\/\/(?:app\.sports\.qq\.com\/(?:init\/config|user\/homePageV2|feeds\/(?:home|list)|m\/matchAfter\/stats|match\/adBanner)|shequ\.sports\.qq\.com\/topic\/detail|film\.video\.qq\.com\/x\/sports-vip-channel\/)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/Hey-sayiwanna/TencentSports-Surge/main/TencentSportsAdBlock.js?v=20261217, requires-body=true, timeout=10, argument=[{vip_tab},{rec_service}], tag=腾讯体育去广告
 
-http-response ^https?:\/\/(?:app\.sports\.qq\.com\/(?:trpc\.sports_resource\.cgi\.ResourceCGI\/MatchWidgets|vaccess\/trpc\.sports_resource\.cgi\.ResourceCGI\/ColumnWidget|vaccess\/trpc\.sportsbasic\.column\.Column\/GetColumn)|sports\.qq\.com\/sapp\/h5msg\.htm|matchweb\.sports\.qq\.com\/trpc\.dorae\.coin\.Coin\/CoinLayer)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/Hey-sayiwanna/TencentSports-Surge/main/TencentSportsFloatBlock.js?v=20261217, requires-body=true, timeout=10, tag=腾讯体育浮层弹窗
+# 4. 直播间挂件、栏目强弹与金币任务清理
+http-response ^https?:\/\/(?:app\.sports\.qq\.com\/(?:trpc\.sports_resource\.cgi\.ResourceCGI\/MatchWidgets|trpc\.dorae\.coin\.Coin\/ADTask|vaccess\/trpc\.sports_resource\.cgi\.ResourceCGI\/ColumnWidget|vaccess\/trpc\.sportsbasic\.column\.Column\/GetColumn)|sports\.qq\.com\/sapp\/h5msg\.htm|matchweb\.sports\.qq\.com\/trpc\.dorae\.coin\.Coin\/(?:CoinLayer|ADTask))(?:\?.*)?$ script-path=https://raw.githubusercontent.com/Hey-sayiwanna/TencentSports-Surge/main/TencentSportsFloatBlock.js?v=20261218, requires-body=true, timeout=10, tag=腾讯体育浮层弹窗
 
 [Mitm]
-hostname = app.sports.qq.com, config.ab.qq.com, shequ.sports.qq.com, film.video.qq.com, sports.qq.com, matchweb.sports.qq.com, *.l.qq.com, -fairplay.l.qq.com
+hostname = iacc.qq.com, app.sports.qq.com, config.ab.qq.com, shequ.sports.qq.com, film.video.qq.com, sports.qq.com, matchweb.sports.qq.com, *.l.qq.com, -fairplay.l.qq.com
