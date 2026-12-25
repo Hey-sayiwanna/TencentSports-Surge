@@ -9,7 +9,7 @@
 
 ## 一、安装
 
-一键安装页面（四端都有）：https://hey-sayiwanna.github.io/TencentSports-Surge/
+一键安装页面（四端都有，在最后一栏）：https://hey-sayiwanna.github.io/Surge-Modules/
 
 Surge：
 
@@ -149,7 +149,6 @@ https://raw.githubusercontent.com/Hey-sayiwanna/TencentSports-Surge/main/Tencent
 | `TencentSportsAdBlock.plugin` | Loon 插件文件。 |
 | `TencentSportsAdBlock.conf` | Quantumult X 重写文件。 |
 | `去广告原理代码参考` | 腾讯体育首页信息流、浏览页、赛事横幅等广告接口与字段处理参考，保留给其他平台去广告爱好者按需取用、改写和二次开发。 |
-| `index.html` | GitHub Pages 一键安装页面，提供四端的快捷导入按钮。 |
 
 
 ## 五、相关调试
