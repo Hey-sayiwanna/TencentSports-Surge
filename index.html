@@ -65,30 +65,24 @@
 <body>
   <main>
     <h1>TencentSports-Surge</h1>
-    <p>请先安装两个基础模块，再安装腾讯体育模块。</p>
-
-    <h2>基础模块</h2>
-    <section class="module">
-      <h3>广告平台拦截器（腾讯体育兼容版）</h3>
-      <p>基于 QingRex/LoonKissSurge 的广告平台拦截器，去掉会导致视频起播卡约 8 秒的 l.qq.com 拦截，以及 48 条会干扰部分 App 启动的通用广告联盟规则。请勿与原版同时开启。</p>
-      <a class="button primary" href="surge:///install-module?url=https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FTencentSports-Surge%2Fmain%2FAdPlatformBlocker_TencentSports.sgmodule">导入 Surge</a>
-      <a class="button" href="https://raw.githubusercontent.com/Hey-sayiwanna/TencentSports-Surge/main/AdPlatformBlocker_TencentSports.sgmodule">原始链接</a>
-    </section>
+    <p>启用前请先卸载重装腾讯体育，安装并信任 MITM 证书，开启 HTTPS 解密并开启屏蔽 QUIC。</p>
 
     <section class="module">
-      <h3>HTTPDNS拦截器.beta.sgmodule</h3>
-      <a class="button primary" href="surge:///install-module?url=https%3A%2F%2Fraw.githubusercontent.com%2FQingRex%2FLoonKissSurge%2Frefs%2Fheads%2Fmain%2FSurge%2FBeta%2FHTTPDNS%25E6%258B%25A6%25E6%2588%25AA%25E5%2599%25A8.beta.sgmodule">导入 Surge</a>
-      <a class="button" href="https://raw.githubusercontent.com/QingRex/LoonKissSurge/refs/heads/main/Surge/Beta/HTTPDNS%E6%8B%A6%E6%88%AA%E5%99%A8.beta.sgmodule">原始链接</a>
-    </section>
-
-    <h2>腾讯体育模块</h2>
-    <section class="module">
-      <h3>TencentSportsAdBlock.sgmodule</h3>
+      <h3>Hey腾讯体育！</h3>
+      <p>单独安装即可，不用再装别的模块。Surge / Egern 在模块参数、Loon 在插件参数里选择底部会员栏和推荐服务。</p>
+      <a class="button primary" href="egern:/modules/new?name=Hey%E8%85%BE%E8%AE%AF%E4%BD%93%E8%82%B2%EF%BC%81&amp;url=https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FTencentSports-Surge%2Fmain%2FTencentSportsAdBlock.sgmodule">导入 Egern</a>
       <a class="button primary" href="surge:///install-module?url=https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FTencentSports-Surge%2Fmain%2FTencentSportsAdBlock.sgmodule">导入 Surge</a>
-      <a class="button" href="https://raw.githubusercontent.com/Hey-sayiwanna/TencentSports-Surge/main/TencentSportsAdBlock.sgmodule">原始链接</a>
+      <a class="button primary" href="loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FTencentSports-Surge%2Fmain%2FTencentSportsAdBlock.plugin">导入 Loon</a>
+      <a class="button primary" href="quantumult-x:///add-resource?remote-resource=%7B%22rewrite_remote%22%3A%20%5B%22https%3A%2F%2Fraw.githubusercontent.com%2FHey-sayiwanna%2FTencentSports-Surge%2Fmain%2FTencentSportsAdBlock.conf%2C%20tag%3DHey%E8%85%BE%E8%AE%AF%E4%BD%93%E8%82%B2%EF%BC%81%2C%20update-interval%3D86400%2C%20opt-parser%3Dfalse%2C%20enabled%3Dtrue%22%5D%7D">导入 Quantumult X</a>
     </section>
 
-    <p>如果 Safari 没有弹出 Surge，请长按原始链接复制，在 Surge 的模块安装页面手动添加。</p>
+    <section class="module">
+      <h3>原始链接</h3>
+      <p>没有弹出对应的软件时，长按复制，到软件里手动添加。</p>
+      <a class="button" href="https://raw.githubusercontent.com/Hey-sayiwanna/TencentSports-Surge/main/TencentSportsAdBlock.sgmodule">Surge / Egern</a>
+      <a class="button" href="https://raw.githubusercontent.com/Hey-sayiwanna/TencentSports-Surge/main/TencentSportsAdBlock.plugin">Loon</a>
+      <a class="button" href="https://raw.githubusercontent.com/Hey-sayiwanna/TencentSports-Surge/main/TencentSportsAdBlock.conf">Quantumult X</a>
+    </section>
   </main>
 </body>
 </html>

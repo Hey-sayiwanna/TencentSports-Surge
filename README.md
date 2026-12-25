@@ -1,59 +1,49 @@
 
 # TencentSports-Surge
 
-腾讯体育 iPhone / iPad App 的 Surge 去广告模块（另有 Loon 插件）。主要用于去除开屏广告、首页信息流强插广告、社区文章底部广告、赛事页横幅/组件广告和体育会员弹窗等内容。需卸载重装软件哦！！！
+腾讯体育 iPhone / iPad App 的去广告模块，支持 Surge、Egern、Loon、Quantumult X。主要用于去除开屏广告、首页信息流强插广告、社区文章底部广告、赛事页横幅/组件广告和体育会员弹窗等内容。需卸载重装软件哦！！！
 
 > [!IMPORTANT]
 > 首次启用本模块时，请先 **卸载并重新安装腾讯体育 App**，以确保清除 App 本地缓存。
-> 完成后，请安装并信任 Surge MITM 证书，开启 HTTPS 解密，并开启屏蔽 QUIC。
+> 完成后，请安装并信任 MITM 证书，开启 HTTPS 解密，并开启屏蔽 QUIC。
 
-## 一、基础模块引用
+## 一、安装
 
-> [!CAUTION]
-> 以下两个基础模块引用自 @QingRex 的 [LoonKissSurge](https://github.com/QingRex/LoonKissSurge) / [surge.qingr.moe](https://surge.qingr.moe/) 项目，不属于本仓库原创内容。建议先安装并在 Surge 模块列表中保持优先生效，以去除视频播放前60秒广告
+一键安装页面（四端都有）：https://hey-sayiwanna.github.io/TencentSports-Surge/
 
-广告平台拦截器（腾讯体育兼容版）：
-
-```text
-https://raw.githubusercontent.com/Hey-sayiwanna/TencentSports-Surge/main/AdPlatformBlocker_TencentSports.sgmodule
-```
-
-> [!WARNING]
-> 请使用上面的兼容版，并**关闭原版「广告平台拦截器」**。兼容版删除了有关腾讯体育播放的一行，以及 48 条会干扰部分 App 启动的通用广告联盟规则，其余规则与原版一致；
-
-HTTPDNS拦截器.beta.sgmodule：
-
-```text
-https://raw.githubusercontent.com/QingRex/LoonKissSurge/refs/heads/main/Surge/Beta/HTTPDNS%E6%8B%A6%E6%88%AA%E5%99%A8.beta.sgmodule
-```
-
-## 二、安装
-
-一键安装页面（包含两个基础模块和Surge模块）：https://hey-sayiwanna.github.io/TencentSports-Surge/
-
-基础模块安装完成后，在 Surge 中通过模块链接安装本模块：
+Surge：
 
 ```text
 https://raw.githubusercontent.com/Hey-sayiwanna/TencentSports-Surge/main/TencentSportsAdBlock.sgmodule
 ```
 
-Loon 插件链接（测试）：
+Egern：
+
+```text
+https://raw.githubusercontent.com/Hey-sayiwanna/TencentSports-Surge/main/TencentSportsAdBlock.sgmodule
+```
+
+Loon：
 
 ```text
 https://raw.githubusercontent.com/Hey-sayiwanna/TencentSports-Surge/main/TencentSportsAdBlock.plugin
 ```
 
-> [!NOTE]
-> Loon 插件功能和 Surge 模块一致。「底部会员」「推荐服务」两个选项在 Loon 插件的参数里直接点选。Loon 暂无前置基础模块，视频贴片广告由插件本地返回空响应处理；如果另外装了原版「广告平台拦截器」插件，看视频起播可能会多等约 8 秒。
-
-Quantumult X / 圈x 测试配置链接：
+Quantumult X：
 
 ```text
 https://raw.githubusercontent.com/Hey-sayiwanna/TencentSports-Surge/main/TencentSportsAdBlock.conf
 ```
 
+> [!NOTE]
+> 单独安装即可，不用再装别的模块。「底部会员」「推荐服务」两个选项：Surge 和 Egern 在模块参数里填，Loon 在插件参数里点选；Quantumult X 没有模块参数，固定为去掉会员栏、保留推荐服务。
 
-## 三、更新日志
+## 二、更新日志
+
+### v1.7.0 · 2026-12-25
+
+- 适配 Surge、Egern、Loon、Quantumult X 四端，单独安装即可，不再需要前置模块。
+- 修复 Quantumult X 会误拦腾讯视频的配置请求，并补上之前没拦到的开屏广告素材。
 
 ### v1.6.0 · 2026-12-18
 
@@ -85,7 +75,7 @@ https://raw.githubusercontent.com/Hey-sayiwanna/TencentSports-Surge/main/Tencent
 ### v1.3.0 · 2026-10-28
 
 - 修复视频起播慢：回放 / 直播点击后固定卡约 8 秒才出画。原因是视频广告请求被原版广告平台拦截器在 DNS 阶段拦截，播放器需等待广告超时。
-- 升级方法：在 Surge 模块页更新本模块，安装兼容版并关闭原版广告平台拦截器，然后强制退出腾讯体育重新打开。
+- 升级方法：在 Surge 模块页更新本模块，然后强制退出腾讯体育重新打开。
 
 ### v1.2.0 · 2026-07-04
 
@@ -130,43 +120,39 @@ https://raw.githubusercontent.com/Hey-sayiwanna/TencentSports-Surge/main/Tencent
 >
 > 但当更新涉及模块本身的 MITM 域名、接口匹配规则或新增脚本时，需要在 Surge 模块页面手动更新本模块，随后强制退出并重新打开腾讯体育。
    
-## 四、适用范围
+## 三、适用范围
 
-| 软件 | 前置模块 | 本模块 |
-| --- | --- | --- |
-| surge | ✅ | ✅ |
-| 圈x | ❌ | 测试 |
-| loon | ❌ | 测试 |
+| 软件 | 状态 |
+| --- | --- |
+| Surge | ✅ |
+| Egern | 测试 |
+| Loon | 测试 |
+| Quantumult X | 测试 |
 
 
 > [!TIP]
-> **关于前置基础模块与多平台适配说明**
+> **关于多平台适配说明**
 >
-> 前置基础模块可拦截腾讯体育视频播放前约 60 秒广告，与本项目模块配合使用，以获得更完整的去广告效果。
+> **Surge** 和 **Egern** 用同一个模块文件，**Loon**、**Quantumult X** 各有一个文件，去广告内容一致，欢迎反馈。其他代理平台可自行使用 Script Hub 转换。
 >
-> 前置基础模块由原作者维护，目前主要适配 **Surge** 与 **Stash**，本项目不对其进行二次适配。
->
-> **Loon** 插件为测试版，按 Surge 模块逐条改写，欢迎反馈。相关去广告接口字段、响应结构与处理逻辑已整理至 `去广告原理代码参考` 文件夹，供其他平台规则爱好者参考、改写与自行适配。
->
-> **Quantumult X** 与 Surge 的规则结构较为接近，因此本项目提供 Quantumult X 测试链接，用户可根据自身环境自行测试可用性。
+> 相关去广告接口字段、响应结构与处理逻辑已整理至 `去广告原理代码参考` 文件夹，供其他平台规则爱好者参考、改写与自行适配。
 
 
 
-## 五、相关文件说明
+## 四、相关文件说明
 
 | 文件 | 作用 |
 | --- | --- |
-| `TencentSportsAdBlock.sgmodule` | Surge 模块文件，安装本项目时的使用入口。 |
+| `TencentSportsAdBlock.sgmodule` | Surge / Egern 模块文件。 |
 | `TencentSportsAdBlock.js` | 本项目核心去广告脚本，负责处理腾讯体育主要广告响应：清理开屏、视频前置、信息流、文章、赛事组件等广告字段。 |
 | `TencentSportsFloatBlock.js` | 本项目辅助去广告脚本，负责处理浮层、弹窗、悬浮运营位等页面组件 |
-| `AdPlatformBlocker_TencentSports.sgmodule` | 广告平台拦截器腾讯体育兼容版（基于 QingRex/LoonKissSurge，删除 `l.qq.com` 的 pre-matching 拦截与 48 条通用广告联盟规则），替代原版前置模块使用。 |
-| `TencentSportsAdBlock.plugin` | Loon 插件文件（测试）。 |
-| `TencentSportsAdBlock.conf` | 圈x适配测试文件 |
+| `TencentSportsAdBlock.plugin` | Loon 插件文件。 |
+| `TencentSportsAdBlock.conf` | Quantumult X 重写文件。 |
 | `去广告原理代码参考` | 腾讯体育首页信息流、浏览页、赛事横幅等广告接口与字段处理参考，保留给其他平台去广告爱好者按需取用、改写和二次开发。 |
-| `index.html` | GitHub Pages 一键安装页面，提供两个基础模块和本项目 Surge 模块的快捷导入入口。 |
+| `index.html` | GitHub Pages 一键安装页面，提供四端的快捷导入按钮。 |
 
 
-## 六、相关调试
+## 五、相关调试
 
 如果广告仍然出现，可以按下面顺序排查：
 
