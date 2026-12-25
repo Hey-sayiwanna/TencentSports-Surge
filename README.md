@@ -9,7 +9,7 @@
 
 ## 一、安装
 
-一键安装页面（四端都有，在最后一栏）：https://hey-sayiwanna.github.io/Surge-Modules/
+一键安装页面（腾讯体育）：https://hey-sayiwanna.github.io/Surge-Modules/
 
 Surge：
 
