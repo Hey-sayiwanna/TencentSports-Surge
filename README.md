@@ -47,8 +47,7 @@ https://raw.githubusercontent.com/Hey-sayiwanna/TencentSports-Surge/main/Tencent
 
 ### v1.6.0 · 2026-12-18
 
-- 修复开屏广告漏出：接管新版开屏 SDK 的 `iacc.qq.com` 二进制通道（关闭 `0x01f9e9` 开屏总控并将超时归零，拆解 `0x01626c` 内嵌 tRPC 清空 `GetSplashRealtimePoll` 实时开屏与 `GetSplashPreload` 预下载排期，自动覆盖清除本地旧开屏缓存，同时完整兼容腾讯视频 JCE 接口）。
-- 补齐广点通开屏素材域名（`pgdt.gtimg.cn`、`adsmind.gdtimg.com` 等）与 `iacc.stgw.qq.com` 的 `REJECT-NO-DROP` 规则，Loon 单装本插件不再漏开屏素材、不触发高频命中静默干等。
+- 修复开屏广告漏出，补齐广点通开屏素材域名，Loon 单装本插件不再漏开屏素材、不触发高频命中静默干等。
 
 ### v1.5.0 · 2026-12-17
 
